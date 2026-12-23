@@ -7,13 +7,33 @@
   <title>SEU HostelPro — Smart Hostel Management System</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
-    tailwind.config = {
-      darkMode: 'class'
-    };
+    tailwind.config = { darkMode: 'class' };
   </script>
   <style>
     body {
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background-image: linear-gradient(rgba(248, 250, 252, 0.80), rgba(248, 250, 252, 0.88)),
+        url('https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=1600&q=80');
+      background-size: cover;
+      background-position: center;
+      background-attachment: scroll;
+      background-repeat: no-repeat;
+    }
+
+    @media (min-width: 769px) {
+      body {
+        background-attachment: fixed;
+      }
+    }
+
+    html.dark body {
+      background-image: linear-gradient(rgba(2, 6, 23, 0.84), rgba(2, 6, 23, 0.92)),
+        url('https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=1600&q=80');
+    }
+
+    .glass-card {
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
     }
 
     .grad-text {
@@ -27,6 +47,21 @@
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
+
+    @media print {
+      body>*:not(#receipt-modal) {
+        display: none !important;
+      }
+
+      #receipt-modal {
+        position: static !important;
+        background: white !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+    }
   </style>
 </head>
 
@@ -36,7 +71,7 @@
   <!-- ==================== USER PORTAL ==================== -->
   <div id="user-portal" class="min-h-screen flex flex-col">
     <header
-      class="bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-teal-100 dark:border-slate-800 sticky top-0 z-30 transition-colors">
+      class="bg-white/85 dark:bg-slate-900/85 glass-card border-b border-teal-100 dark:border-slate-800 sticky top-0 z-30">
       <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
         <div class="flex items-center gap-3">
           <div
@@ -48,29 +83,30 @@
           </div>
         </div>
 
-        <nav class="hidden lg:flex items-center gap-5 text-sm font-semibold text-slate-600 dark:text-slate-300">
+        <nav class="hidden xl:flex items-center gap-4 text-sm font-semibold text-slate-600 dark:text-slate-300">
           <a href="#rooms-section" class="hover:text-teal-600 dark:hover:text-teal-400">Rooms</a>
           <a href="#booking-section" class="hover:text-teal-600 dark:hover:text-teal-400">Book Seat</a>
-          <a href="#service-section" class="hover:text-teal-600 dark:hover:text-teal-400">Room Service</a>
+          <a href="#meal-section" class="hover:text-teal-600 dark:hover:text-teal-400">Meals</a>
           <a href="#billing-section" class="hover:text-teal-600 dark:hover:text-teal-400">Fees & Pay</a>
           <a href="#attendance-section" class="hover:text-teal-600 dark:hover:text-teal-400">Attendance</a>
-          <a href="#my-requests-section" class="hover:text-teal-600 dark:hover:text-teal-400">My Requests</a>
+          <a href="#leave-section" class="hover:text-teal-600 dark:hover:text-teal-400">Gate Pass</a>
         </nav>
 
         <div class="flex items-center gap-2">
-          <!-- Theme Toggle -->
           <button id="theme-toggle-btn" type="button" title="Toggle Dark/Light Mode"
-            class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm transition">
+            class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100/90 dark:bg-slate-800/90 text-sm transition">
             <span class="theme-icon">🌙</span>
           </button>
 
-          <!-- User Profile Chip (Clickable to Edit Name/Photo) -->
-          <button id="user-profile-btn" type="button" title="Edit Profile"
-            class="hidden items-center gap-2 bg-teal-50 dark:bg-slate-800 hover:bg-teal-100 dark:hover:bg-slate-700 px-2.5 py-1.5 rounded-xl border border-teal-100 dark:border-slate-700 transition">
+          <button id="user-profile-btn" type="button" title="Edit Profile & View Member ID"
+            class="hidden items-center gap-2 bg-teal-50/90 dark:bg-slate-800/90 hover:bg-teal-100 dark:hover:bg-slate-700 px-2.5 py-1.5 rounded-xl border border-teal-100 dark:border-slate-700 transition">
             <img id="nav-user-avatar" src="" alt="Avatar"
               class="w-7 h-7 rounded-full object-cover border border-teal-300 bg-teal-600" />
-            <span id="nav-user-name"
-              class="hidden sm:inline-block text-xs font-semibold text-teal-800 dark:text-teal-300 max-w-[130px] truncate"></span>
+            <div class="hidden sm:flex flex-col text-left leading-tight">
+              <span id="nav-user-name"
+                class="text-xs font-semibold text-teal-800 dark:text-teal-300 max-w-[120px] truncate"></span>
+              <span id="nav-user-mid" class="text-[10px] font-mono text-indigo-600 dark:text-indigo-400"></span>
+            </div>
           </button>
 
           <button id="open-auth-btn" type="button"
@@ -78,30 +114,56 @@
             Login / Sign Up
           </button>
           <button id="user-logout-btn" type="button"
-            class="hidden bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-semibold px-3 py-2 rounded-xl transition">
+            class="hidden bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold px-3 py-2 rounded-xl transition">
             Logout
           </button>
         </div>
       </div>
     </header>
 
-    <section class="bg-gradient-to-br from-teal-600 via-cyan-600 to-sky-600 text-white py-10 px-4">
+    <section class="bg-gradient-to-br from-teal-600/90 via-cyan-600/90 to-sky-700/90 text-white py-10 px-4">
       <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
         <div class="max-w-xl">
           <h2 class="text-3xl font-extrabold mb-2">Comfortable Living Near Campus</h2>
-          <p class="text-teal-50 text-sm">Live rooms, fees, payments, custom profile, dark mode, and check-in/check-out
+          <p class="text-teal-50 text-sm">Live rooms, notices, meal toggle, gate pass, fee receipts, custom profile, and
             attendance.</p>
         </div>
-        <div class="bg-white/15 rounded-2xl p-4 border border-white/20">
+        <div class="bg-white/15 backdrop-blur-md rounded-2xl p-4 border border-white/25">
           <div class="text-2xl font-extrabold" id="hero-avail-rooms">0</div>
           <div class="text-xs text-teal-50">Available Rooms</div>
         </div>
       </div>
     </section>
 
-    <main class="max-w-6xl mx-auto px-4 py-8 space-y-10 flex-1 w-full">
-      <section id="rooms-section">
-        <h3 class="text-xl font-bold mb-3">Available Rooms</h3>
+    <main class="max-w-6xl mx-auto px-4 py-8 space-y-8 flex-1 w-full">
+      <section id="user-reminders-section"
+        class="hidden bg-rose-50/95 dark:bg-rose-950/50 glass-card rounded-2xl border border-rose-300 dark:border-rose-800 p-4">
+        <h3 class="text-sm font-bold text-rose-800 dark:text-rose-300 mb-2">Payment Reminders</h3>
+        <div id="user-reminders-list" class="space-y-2 text-sm"></div>
+      </section>
+
+      <section
+        class="bg-white/85 dark:bg-slate-900/85 glass-card rounded-2xl border border-amber-200 dark:border-amber-900/50 p-5">
+        <h3 class="text-base font-bold text-amber-800 dark:text-amber-300 mb-2">Notice Board</h3>
+        <div id="user-notices-list" class="space-y-2 text-sm">
+          <p class="text-slate-500 dark:text-slate-400 text-xs">No active notices.</p>
+        </div>
+      </section>
+
+      <section id="rooms-section" class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h3 class="text-xl font-bold">Rooms</h3>
+          <div class="flex flex-wrap gap-2">
+            <input type="text" id="room-search" placeholder="Search room / type..."
+              class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900 text-sm" />
+            <select id="room-filter"
+              class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900 text-sm">
+              <option value="All">All Status</option>
+              <option value="Available">Available</option>
+              <option value="Occupied">Occupied</option>
+            </select>
+          </div>
+        </div>
         <div id="user-rooms-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <p class="text-sm text-slate-400">Loading rooms...</p>
         </div>
@@ -109,19 +171,19 @@
 
       <section class="grid lg:grid-cols-2 gap-6">
         <div id="booking-section"
-          class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 transition-colors">
+          class="bg-white/85 dark:bg-slate-900/85 glass-card rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
           <h3 class="text-lg font-bold mb-3">Room / Seat Booking Request</h3>
           <form id="booking-form" class="space-y-3">
             <input type="text" id="book-name" required placeholder="Full Name"
-              class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
             <div class="grid sm:grid-cols-2 gap-3">
               <input type="tel" id="book-phone" required placeholder="01XXXXXXXXX"
-                class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+                class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
               <select id="book-room" required
-                class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"></select>
+                class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm"></select>
             </div>
             <textarea id="book-note" rows="2" placeholder="Note (optional)"
-              class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+              class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm"></textarea>
             <button type="submit"
               class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm py-2.5 rounded-xl transition">Submit
               Booking Request</button>
@@ -129,14 +191,14 @@
         </div>
 
         <div id="service-section"
-          class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 transition-colors">
+          class="bg-white/85 dark:bg-slate-900/85 glass-card rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
           <h3 class="text-lg font-bold mb-3">Room Service & Maintenance</h3>
           <form id="service-form" class="space-y-3">
             <div class="grid sm:grid-cols-2 gap-3">
               <input type="text" id="srv-room" required placeholder="Room No."
-                class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
               <select id="srv-type"
-                class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+                class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm">
                 <option>Room Cleaning</option>
                 <option>Electric / Fan Repair</option>
                 <option>Plumbing / Water</option>
@@ -145,9 +207,9 @@
               </select>
             </div>
             <input type="text" id="srv-name" required placeholder="Your Name"
-              class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
             <textarea id="srv-note" rows="2" placeholder="Details"
-              class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+              class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm"></textarea>
             <button type="submit"
               class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm py-2.5 rounded-xl transition">Send
               Service Request</button>
@@ -155,14 +217,50 @@
         </div>
       </section>
 
+      <section id="meal-section"
+        class="bg-white/85 dark:bg-slate-900/85 glass-card rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-lg font-bold">Daily Meal Menu & Preference</h3>
+          <span class="text-xs text-slate-500 dark:text-slate-400">Date: <span id="meal-date-label"></span></span>
+        </div>
+        <div class="grid sm:grid-cols-3 gap-3 text-sm">
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <div class="text-xs text-slate-500">Breakfast</div>
+            <div id="menu-breakfast" class="font-semibold">Not set yet</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <div class="text-xs text-slate-500">Lunch</div>
+            <div id="menu-lunch" class="font-semibold">Not set yet</div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+            <div class="text-xs text-slate-500">Dinner</div>
+            <div id="menu-dinner" class="font-semibold">Not set yet</div>
+          </div>
+        </div>
+        <div id="meal-login-prompt"
+          class="text-sm text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl text-center">
+          Login to toggle your meals for today.</div>
+        <form id="meal-pref-form" class="hidden flex flex-wrap items-center gap-4 text-sm">
+          <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="meal-b" checked
+              class="rounded" /> Breakfast</label>
+          <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="meal-l" checked
+              class="rounded" /> Lunch</label>
+          <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="meal-d" checked
+              class="rounded" /> Dinner</label>
+          <button type="submit"
+            class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-1.5 rounded-xl transition">Save Meal
+            Choice</button>
+        </form>
+      </section>
+
       <section id="billing-section"
-        class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4 transition-colors">
+        class="bg-white/85 dark:bg-slate-900/85 glass-card rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 class="text-lg font-bold">My Fee & Payment Ledger</h3>
           <div id="user-uid-box"
             class="hidden flex items-center gap-2 bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-xl border border-slate-200 dark:border-slate-700">
-            <span class="text-[11px] text-slate-500 dark:text-slate-400">My ID:</span>
-            <code id="user-uid-text" class="text-xs font-mono text-indigo-700 dark:text-indigo-400"></code>
+            <span class="text-[11px] text-slate-500 dark:text-slate-400">Member ID:</span>
+            <code id="user-mid-text" class="text-xs font-mono font-bold text-indigo-700 dark:text-indigo-400">---</code>
             <button id="copy-uid-btn" type="button"
               class="text-xs bg-indigo-600 text-white px-2 py-0.5 rounded hover:bg-indigo-700">Copy</button>
           </div>
@@ -217,15 +315,14 @@
         </div>
       </section>
 
-      <section id="attendance-section"
-        class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4 transition-colors">
-        <h3 class="text-lg font-bold">Attendance (Check-in / Check-out)</h3>
-        <div id="attendance-login-prompt"
-          class="text-sm text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl text-center">
-          Login to log attendance.</div>
-        <div id="attendance-content" class="hidden grid lg:grid-cols-2 gap-4">
-          <div
-            class="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl border border-slate-200 dark:border-slate-700 space-y-3">
+      <section class="grid lg:grid-cols-2 gap-6">
+        <div id="attendance-section"
+          class="bg-white/85 dark:bg-slate-900/85 glass-card rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
+          <h3 class="text-lg font-bold">Attendance (Check-in / Check-out)</h3>
+          <div id="attendance-login-prompt"
+            class="text-sm text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl text-center">
+            Login to log attendance.</div>
+          <div id="attendance-content" class="hidden space-y-3">
             <div class="grid sm:grid-cols-2 gap-2">
               <input type="text" id="att-name" placeholder="Your Name"
                 class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm" />
@@ -241,13 +338,37 @@
                 Out</button>
             </div>
             <p class="text-xs text-slate-500 dark:text-slate-400">Date: <span id="att-today-label"></span></p>
+            <div id="user-attendance-list" class="space-y-2 text-sm"></div>
           </div>
-          <div id="user-attendance-list" class="space-y-2 text-sm"></div>
+        </div>
+
+        <div id="leave-section"
+          class="bg-white/85 dark:bg-slate-900/85 glass-card rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
+          <h3 class="text-lg font-bold">Gate Pass / Leave Request</h3>
+          <div id="leave-login-prompt"
+            class="text-sm text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl text-center">
+            Login to request leave.</div>
+          <div id="leave-content" class="hidden space-y-3">
+            <form id="leave-form" class="space-y-2">
+              <div class="grid sm:grid-cols-2 gap-2">
+                <input type="date" id="leave-from" required
+                  class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm" />
+                <input type="date" id="leave-to" required
+                  class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm" />
+              </div>
+              <input type="text" id="leave-reason" required placeholder="Reason (e.g., Home visit)"
+                class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm" />
+              <button type="submit"
+                class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm py-2 rounded-xl transition">Request
+                Gate Pass</button>
+            </form>
+            <div id="user-leaves-list" class="space-y-2 text-sm"></div>
+          </div>
         </div>
       </section>
 
       <section id="my-requests-section"
-        class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 transition-colors">
+        class="bg-white/85 dark:bg-slate-900/85 glass-card rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
         <h3 class="text-lg font-bold mb-3">My Requests</h3>
         <div id="my-requests-login-prompt"
           class="text-sm text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl text-center">
@@ -257,7 +378,45 @@
           <div id="user-services-list" class="space-y-2 text-sm"></div>
         </div>
       </section>
+
+      <section
+        class="bg-white/85 dark:bg-slate-900/85 glass-card rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+        <h3 class="text-lg font-bold mb-3">Emergency Contacts</h3>
+        <div id="user-contacts-grid" class="grid sm:grid-cols-3 gap-3 text-sm">
+          <p class="text-xs text-slate-500">No contacts added yet.</p>
+        </div>
+      </section>
     </main>
+  </div>
+
+  <!-- FIRST-TIME REGISTRATION INFO MODAL (REQUIRED) -->
+  <div id="onboarding-modal"
+    class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[60] flex items-center justify-center p-4">
+    <div
+      class="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-2xl border border-teal-300 dark:border-teal-800 w-full max-w-md p-6 shadow-2xl space-y-4">
+      <div>
+        <h3 class="text-xl font-extrabold grad-text">Complete Your Registration</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Please provide these details once before using the
+          hostel portal.</p>
+      </div>
+      <form id="onboarding-form" class="space-y-3">
+        <input type="text" id="ob-name" required placeholder="Full Name *"
+          class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+        <input type="tel" id="ob-phone" required placeholder="Your Phone Number (01XXXXXXXXX) *"
+          class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+        <div class="grid sm:grid-cols-2 gap-3">
+          <input type="text" id="ob-dept" required placeholder="Department / Batch *"
+            class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+          <input type="text" id="ob-room" placeholder="Room No. (optional)"
+            class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+        </div>
+        <input type="tel" id="ob-guardian" required placeholder="Guardian / Emergency Phone *"
+          class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+        <button type="submit"
+          class="w-full bg-gradient-to-r from-teal-600 to-cyan-600 text-white font-bold text-sm py-2.5 rounded-xl">Save
+          & Enter Portal</button>
+      </form>
+    </div>
   </div>
 
   <!-- PROFILE EDIT MODAL -->
@@ -266,40 +425,55 @@
     <div
       class="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-md p-6 relative shadow-2xl">
       <button id="close-profile-btn" type="button"
-        class="absolute top-3 right-4 text-xl font-bold text-slate-400 hover:text-slate-700 dark:hover:text-white">&times;</button>
+        class="absolute top-3 right-4 text-xl font-bold text-slate-400">&times;</button>
       <h3 class="text-xl font-extrabold grad-text mb-1">Edit My Profile</h3>
-      <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Set your display name and profile picture.</p>
-
-      <form id="profile-form" class="space-y-4">
-        <div class="flex flex-col items-center gap-3">
+      <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Update your info and view your Member ID.</p>
+      <form id="profile-form" class="space-y-3">
+        <div class="flex flex-col items-center gap-2">
           <img id="profile-preview-img" src="" alt="Preview"
-            class="w-20 h-20 rounded-full object-cover border-2 border-teal-500 shadow" />
+            class="w-16 h-16 rounded-full object-cover border-2 border-teal-500 shadow" />
           <label
-            class="cursor-pointer bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 transition">
-            Choose Photo
-            <input type="file" id="profile-photo-input" accept="image/*" class="hidden" />
+            class="cursor-pointer bg-slate-100 dark:bg-slate-800 text-xs font-semibold px-3 py-1 rounded-xl border border-slate-200 dark:border-slate-700">
+            Choose Photo <input type="file" id="profile-photo-input" accept="image/*" class="hidden" />
           </label>
         </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Display Name</label>
-          <input type="text" id="profile-name-input" placeholder="e.g., Turjo Mondal"
-            class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        <div class="flex gap-2">
+          <input type="text" id="profile-mid-display" disabled
+            class="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/50 text-indigo-600 dark:text-indigo-400 font-mono font-bold text-sm" />
+          <button type="button" id="profile-copy-mid-btn"
+            class="bg-indigo-600 text-white text-xs font-bold px-3 rounded-xl">Copy ID</button>
         </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Email</label>
-          <input type="text" id="profile-email-display" disabled
-            class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/50 text-slate-500 text-sm cursor-not-allowed" />
+        <input type="text" id="profile-name-input" required placeholder="Full Name"
+          class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+        <input type="tel" id="profile-phone-input" required placeholder="Phone Number"
+          class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+        <div class="grid sm:grid-cols-2 gap-2">
+          <input type="text" id="profile-dept-input" placeholder="Department / Batch"
+            class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+          <input type="text" id="profile-room-input" placeholder="Room No."
+            class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
         </div>
-
-        <p class="text-[11px] text-slate-500 dark:text-slate-400">Image will be resized automatically so it saves fast.
-        </p>
-        <button type="submit" id="save-profile-btn"
-          class="w-full bg-gradient-to-r from-teal-600 to-cyan-600 hover:opacity-95 text-white font-bold text-sm py-2.5 rounded-xl shadow transition">
-          Save Profile
-        </button>
+        <input type="tel" id="profile-guardian-input" placeholder="Guardian Phone"
+          class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+        <input type="text" id="profile-email-display" disabled
+          class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/50 text-slate-500 text-sm" />
+        <button type="submit"
+          class="w-full bg-gradient-to-r from-teal-600 to-cyan-600 text-white font-bold text-sm py-2.5 rounded-xl">Save
+          Profile</button>
       </form>
+    </div>
+  </div>
+
+  <!-- RECEIPT MODAL -->
+  <div id="receipt-modal"
+    class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white text-slate-900 rounded-2xl w-full max-w-md p-6 relative shadow-2xl space-y-3">
+      <button id="close-receipt-btn" type="button"
+        class="no-print absolute top-3 right-4 text-xl font-bold text-slate-400">&times;</button>
+      <h3 class="text-xl font-extrabold text-teal-700">SEU HostelPro — Payment Receipt</h3>
+      <div id="receipt-body" class="text-sm space-y-1.5 border-y border-slate-200 py-3"></div>
+      <button onclick="window.print()"
+        class="no-print w-full bg-indigo-600 text-white font-bold text-sm py-2 rounded-xl">Print / Save PDF</button>
     </div>
   </div>
 
@@ -309,20 +483,21 @@
     <div
       class="bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 rounded-2xl border border-slate-200 dark:border-slate-800 w-full max-w-md p-6 relative shadow-2xl">
       <button id="close-auth-btn" type="button"
-        class="absolute top-3 right-4 text-xl font-bold text-slate-400 hover:text-slate-700 dark:hover:text-white">&times;</button>
+        class="absolute top-3 right-4 text-xl font-bold text-slate-400">&times;</button>
       <h3 id="auth-modal-title" class="text-xl font-extrabold grad-text mb-3">Resident Login</h3>
       <button id="google-login-btn" type="button"
-        class="w-full border border-slate-300 dark:border-slate-700 py-2 rounded-xl text-sm font-semibold mb-3 hover:bg-slate-50 dark:hover:bg-slate-800 transition">Continue
+        class="w-full border border-slate-300 dark:border-slate-700 py-2 rounded-xl text-sm font-semibold mb-3">Continue
         with Google</button>
-      <form id="user-auth-form" class="space-y-3">
-        <input type="email" id="auth-email" required placeholder="Email"
+      <form id="user-auth-form" method="post" action="#user-auth" autocomplete="on" class="space-y-3">
+        <input type="email" id="auth-email" name="email" autocomplete="username" required placeholder="Email"
           class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
-        <input type="password" id="auth-password" required minlength="6" placeholder="Password"
+        <div id="user-saved-emails" class="flex flex-wrap gap-1.5"></div>
+        <input type="password" id="auth-password" name="password" autocomplete="current-password" required minlength="6"
+          placeholder="Password"
           class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
         <p id="auth-error" class="text-xs text-rose-500 hidden"></p>
         <button type="submit" id="auth-submit-btn"
-          class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm py-2 rounded-xl transition">Sign
-          In</button>
+          class="w-full bg-teal-600 text-white font-bold text-sm py-2 rounded-xl">Sign In</button>
       </form>
       <p class="text-xs text-center mt-3">
         <span id="auth-toggle-text">Don't have an account?</span>
@@ -333,39 +508,39 @@
   </div>
 
   <!-- ADMIN LOGIN -->
-  <div id="admin-login-screen" class="hidden min-h-screen bg-slate-950 flex items-center justify-center p-4 text-white">
+  <div id="admin-login-screen"
+    class="hidden min-h-screen bg-slate-950/90 flex items-center justify-center p-4 text-white">
     <div class="bg-slate-900 border border-indigo-500/30 rounded-3xl p-8 w-full max-w-md">
       <h1 class="text-2xl font-extrabold admin-grad-text mb-4 text-center">Admin Console</h1>
       <button id="admin-google-btn" type="button"
-        class="w-full bg-white/10 hover:bg-white/20 border border-white/20 py-2.5 rounded-xl text-sm font-semibold mb-4 transition">Sign
-        In with Admin Google Account</button>
-      <form id="admin-login-form" class="space-y-3">
-        <input type="email" id="admin-email" required placeholder="Admin Email"
+        class="w-full bg-white/10 border border-white/20 py-2.5 rounded-xl text-sm font-semibold mb-4">Sign In with
+        Admin Google Account</button>
+      <form id="admin-login-form" method="post" action="#admin-auth" autocomplete="on" class="space-y-3">
+        <input type="email" id="admin-email" name="email" autocomplete="username" required placeholder="Admin Email"
           class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm" />
-        <input type="password" id="admin-pass" required placeholder="Password"
-          class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm" />
+        <input type="password" id="admin-pass" name="password" autocomplete="current-password" required
+          placeholder="Password" class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm" />
         <p id="admin-login-error" class="text-xs text-rose-400 hidden"></p>
-        <button type="submit"
-          class="w-full bg-indigo-600 hover:bg-indigo-700 py-2.5 rounded-xl text-sm font-bold transition">Sign In to
-          Admin Panel</button>
+        <button type="submit" class="w-full bg-indigo-600 py-2.5 rounded-xl text-sm font-bold">Sign In to Admin
+          Panel</button>
       </form>
     </div>
   </div>
 
   <!-- ADMIN PORTAL -->
-  <div id="admin-portal"
-    class="hidden min-h-screen flex flex-col md:flex-row bg-slate-100 dark:bg-slate-950 transition-colors">
+  <div id="admin-portal" class="hidden min-h-screen flex flex-col md:flex-row bg-slate-100/70 dark:bg-slate-950/75">
     <aside class="w-full md:w-64 bg-slate-950 text-slate-200 p-4 space-y-2 shrink-0 border-r border-slate-800">
       <div class="flex items-center justify-between">
         <div class="font-extrabold admin-grad-text text-lg">HostelPro Admin</div>
-        <button id="admin-theme-toggle-btn" type="button" title="Toggle Dark/Light Mode"
-          class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs transition">
-          <span class="theme-icon">🌙</span>
-        </button>
+        <button id="admin-theme-toggle-btn" type="button" class="p-1.5 rounded-lg bg-slate-800 text-xs"><span
+            class="theme-icon">🌙</span></button>
       </div>
       <div id="admin-email-label" class="text-xs text-slate-400 truncate pb-2 border-b border-white/10"></div>
       <button type="button" data-tab="overview"
         class="admin-tab w-full text-left px-3 py-2 rounded-xl bg-indigo-600/30 text-sm">Dashboard</button>
+      <button type="button" data-tab="members"
+        class="admin-tab w-full text-left px-3 py-2 rounded-xl text-sm flex justify-between"><span>Members</span><span
+          id="badge-members">0</span></button>
       <button type="button" data-tab="bookings"
         class="admin-tab w-full text-left px-3 py-2 rounded-xl text-sm flex justify-between"><span>Bookings</span><span
           id="badge-bookings">0</span></button>
@@ -374,7 +549,12 @@
           id="badge-services">0</span></button>
       <button type="button" data-tab="billing"
         class="admin-tab w-full text-left px-3 py-2 rounded-xl text-sm flex justify-between"><span>Fees &
-          Payments</span><span id="badge-payments">0</span></button>
+          Due</span><span id="badge-payments">0</span></button>
+      <button type="button" data-tab="leaves"
+        class="admin-tab w-full text-left px-3 py-2 rounded-xl text-sm flex justify-between"><span>Gate
+          Passes</span><span id="badge-leaves">0</span></button>
+      <button type="button" data-tab="notices" class="admin-tab w-full text-left px-3 py-2 rounded-xl text-sm">Notices,
+        Meals & Contacts</button>
       <button type="button" data-tab="attendance"
         class="admin-tab w-full text-left px-3 py-2 rounded-xl text-sm">Attendance</button>
       <button type="button" data-tab="rooms"
@@ -386,38 +566,58 @@
 
     <main class="flex-1 p-6 space-y-6">
       <div id="tab-overview" class="admin-panel grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
-          <div class="text-xs text-slate-500 dark:text-slate-400">Total Rooms</div>
-          <div id="stat-total-rooms" class="text-2xl font-extrabold">0</div>
+        <div class="bg-white/90 dark:bg-slate-900/90 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+          <div class="text-xs text-slate-500">Total Members</div>
+          <div id="stat-total-members" class="text-2xl font-extrabold">0</div>
         </div>
-        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
-          <div class="text-xs text-slate-500 dark:text-slate-400">Available</div>
+        <div class="bg-white/90 dark:bg-slate-900/90 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+          <div class="text-xs text-slate-500">Available Rooms</div>
           <div id="stat-avail-rooms" class="text-2xl font-extrabold">0</div>
         </div>
-        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
-          <div class="text-xs text-slate-500 dark:text-slate-400">Pending Bookings</div>
+        <div class="bg-white/90 dark:bg-slate-900/90 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+          <div class="text-xs text-slate-500">Pending Bookings</div>
           <div id="stat-pending-bookings" class="text-2xl font-extrabold">0</div>
         </div>
-        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
-          <div class="text-xs text-slate-500 dark:text-slate-400">Pending Payments</div>
+        <div class="bg-white/90 dark:bg-slate-900/90 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+          <div class="text-xs text-slate-500">Pending Payments</div>
           <div id="stat-pending-payments" class="text-2xl font-extrabold">0</div>
         </div>
-        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
-          <div class="text-xs text-slate-500 dark:text-slate-400">Pending Services</div>
+        <div class="bg-white/90 dark:bg-slate-900/90 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+          <div class="text-xs text-slate-500">Pending Services</div>
           <div id="stat-pending-services" class="text-2xl font-extrabold">0</div>
         </div>
-        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
-          <div class="text-xs text-slate-500 dark:text-slate-400">Collected</div>
+        <div class="bg-white/90 dark:bg-slate-900/90 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+          <div class="text-xs text-slate-500">Collected</div>
           <div id="stat-total-collected" class="text-2xl font-extrabold">৳0</div>
         </div>
-        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
-          <div class="text-xs text-slate-500 dark:text-slate-400">Total Due</div>
-          <div id="stat-total-due" class="text-2xl font-extrabold">৳0</div>
+        <div class="bg-white/90 dark:bg-slate-900/90 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+          <div class="text-xs text-slate-500">Total Due</div>
+          <div id="stat-total-due" class="text-2xl font-extrabold text-rose-600">৳0</div>
         </div>
-        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
-          <div class="text-xs text-slate-500 dark:text-slate-400">Attendance Today</div>
+        <div class="bg-white/90 dark:bg-slate-900/90 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
+          <div class="text-xs text-slate-500">Attendance Today</div>
           <div id="stat-today-att" class="text-2xl font-extrabold">0</div>
         </div>
+      </div>
+
+      <div id="tab-members"
+        class="admin-panel hidden bg-white/90 dark:bg-slate-900/90 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-x-auto space-y-3">
+        <h3 class="font-bold text-base">All Registered Members</h3>
+        <table class="w-full text-sm text-left">
+          <thead>
+            <tr class="border-b border-slate-200 dark:border-slate-800 text-xs text-slate-500">
+              <th>ID</th>
+              <th>Name</th>
+              <th>Phone</th>
+              <th>Dept/Batch</th>
+              <th>Guardian</th>
+              <th>Room</th>
+              <th>Due</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="admin-members-tbody"></tbody>
+        </table>
       </div>
 
       <div id="tab-bookings" class="admin-panel hidden space-y-3">
@@ -426,45 +626,91 @@
       <div id="tab-services" class="admin-panel hidden space-y-3">
         <div id="admin-services-list" class="space-y-2"></div>
       </div>
+      <div id="tab-leaves" class="admin-panel hidden space-y-3">
+        <div id="admin-leaves-list" class="space-y-2"></div>
+      </div>
+
+      <div id="tab-notices" class="admin-panel hidden space-y-5">
+        <div class="space-y-2">
+          <h3 class="font-bold text-sm">Notice Board</h3>
+          <form id="notice-form"
+            class="bg-white/90 dark:bg-slate-900/90 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row gap-2">
+            <input type="text" id="notice-text" required placeholder="Write an announcement for students..."
+              class="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+            <button type="submit" class="bg-amber-600 text-white font-bold text-sm px-4 py-2 rounded-xl">Post
+              Notice</button>
+          </form>
+          <div id="admin-notices-list" class="space-y-2"></div>
+        </div>
+
+        <div class="space-y-2">
+          <h3 class="font-bold text-sm">Daily Meal Menu</h3>
+          <form id="meal-menu-form"
+            class="bg-white/90 dark:bg-slate-900/90 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 grid sm:grid-cols-4 gap-2">
+            <input type="text" id="adm-menu-b" required placeholder="Breakfast"
+              class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+            <input type="text" id="adm-menu-l" required placeholder="Lunch"
+              class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+            <input type="text" id="adm-menu-d" required placeholder="Dinner"
+              class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+            <button type="submit" class="bg-emerald-600 text-white font-bold text-sm py-2 rounded-xl">Save Meal
+              Menu</button>
+          </form>
+        </div>
+
+        <div class="space-y-2">
+          <h3 class="font-bold text-sm">Emergency Contacts</h3>
+          <form id="contact-form"
+            class="bg-white/90 dark:bg-slate-900/90 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 grid sm:grid-cols-3 gap-2">
+            <input type="text" id="contact-name" required placeholder="Title (e.g., Hostel Warden)"
+              class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+            <input type="tel" id="contact-phone" required placeholder="Phone (e.g., 017XXXXXXXX)"
+              class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
+            <button type="submit" class="bg-rose-600 text-white font-bold text-sm py-2 rounded-xl">Add Contact</button>
+          </form>
+          <div id="admin-contacts-list" class="space-y-2"></div>
+        </div>
+      </div>
 
       <div id="tab-billing" class="admin-panel hidden space-y-4">
         <form id="billing-form"
-          class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 grid sm:grid-cols-2 lg:grid-cols-5 gap-2 items-end">
-          <input type="text" id="bill-uid" required placeholder="Student UID"
-            class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-mono lg:col-span-2" />
+          class="bg-white/90 dark:bg-slate-900/90 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 grid sm:grid-cols-2 lg:grid-cols-5 gap-2 items-end">
+          <input type="number" id="bill-mid" required placeholder="Member ID (e.g., 1001)"
+            class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-mono" />
           <input type="text" id="bill-name" required placeholder="Name"
-            class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
-          <input type="email" id="bill-email" placeholder="Email"
             class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
           <input type="text" id="bill-room" placeholder="Room"
             class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
           <input type="number" id="bill-total" required min="0" placeholder="Total Fee"
             class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
-          <button type="submit" class="bg-indigo-600 text-white font-bold text-sm py-2 rounded-xl lg:col-span-4">Save
-            Fee</button>
+          <button type="submit" class="bg-indigo-600 text-white font-bold text-sm py-2 rounded-xl">Save Fee</button>
         </form>
+
         <div
-          class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-x-auto">
+          class="bg-white/90 dark:bg-slate-900/90 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-x-auto space-y-2">
+          <h3 class="font-bold text-sm text-rose-600">Due / Unpaid Members (Click to Send Reminder)</h3>
           <table class="w-full text-sm text-left">
             <thead>
               <tr class="border-b border-slate-200 dark:border-slate-800 text-xs text-slate-500">
+                <th>ID</th>
                 <th>Student</th>
-                <th>UID</th>
                 <th>Room</th>
                 <th>Total</th>
                 <th>Paid</th>
                 <th>Due</th>
-                <th>Edit</th>
+                <th>Action</th>
               </tr>
             </thead>
             <tbody id="admin-billing-tbody"></tbody>
           </table>
         </div>
+
+        <h3 class="font-bold text-sm">Payment History</h3>
         <div id="admin-payments-list" class="space-y-2"></div>
       </div>
 
       <div id="tab-attendance"
-        class="admin-panel hidden bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-x-auto">
+        class="admin-panel hidden bg-white/90 dark:bg-slate-900/90 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-x-auto">
         <table class="w-full text-sm text-left">
           <thead>
             <tr class="border-b border-slate-200 dark:border-slate-800 text-xs text-slate-500">
@@ -482,7 +728,7 @@
 
       <div id="tab-rooms" class="admin-panel hidden space-y-4">
         <form id="add-room-form"
-          class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 grid sm:grid-cols-4 gap-2">
+          class="bg-white/90 dark:bg-slate-900/90 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 grid sm:grid-cols-4 gap-2">
           <input type="text" id="new-room-no" required placeholder="Room No."
             class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm" />
           <select id="new-room-type"
@@ -501,13 +747,13 @@
   </div>
 
   <div id="toast"
-    class="fixed bottom-5 right-5 bg-slate-900 dark:bg-slate-800 text-white text-sm px-4 py-2 rounded-xl border border-slate-700 hidden z-50">
+    class="fixed bottom-5 right-5 bg-slate-900 text-white text-sm px-4 py-2 rounded-xl border border-slate-700 hidden z-50">
   </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-    import { getFirestore, collection, addDoc, setDoc, updateDoc, deleteDoc, doc, onSnapshot, query, where } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+    import { initializeAuth, browserLocalPersistence, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, setDoc, getDoc, updateDoc, deleteDoc, doc, onSnapshot, query, where, runTransaction } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
     const ADMIN_EMAIL = "turjomondal2027@gmail.com";
     const firebaseConfig = {
@@ -520,7 +766,7 @@
     };
 
     const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
+    const auth = initializeAuth(app, { persistence: browserLocalPersistence });
     const db = getFirestore(app);
     const googleProvider = new GoogleAuthProvider();
     const isAdminRoute = new URLSearchParams(window.location.search).get("admin") === "true";
@@ -531,7 +777,28 @@
     const setHTML = (id, v) => { const el = byId(id); if (el) el.innerHTML = v; };
     const escapeAttr = (s = "") => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 
-    // ======== THEME (DARK / LIGHT) ========
+    // Auto-fill saved emails
+    const SAVED_EMAILS_KEY = "hostelpro-saved-emails";
+    const LAST_ADMIN_EMAIL_KEY = "hostelpro-last-admin-email";
+    const getSavedEmails = () => { try { return JSON.parse(localStorage.getItem(SAVED_EMAILS_KEY) || "[]"); } catch (_) { return []; } };
+    function rememberEmail(email, isAdmin = false) {
+      if (!email) return;
+      const clean = email.trim().toLowerCase();
+      if (isAdmin) localStorage.setItem(LAST_ADMIN_EMAIL_KEY, clean);
+      localStorage.setItem(SAVED_EMAILS_KEY, JSON.stringify([clean, ...getSavedEmails().filter(e => e !== clean)].slice(0, 5)));
+      renderSavedEmailChips();
+    }
+    function renderSavedEmailChips() {
+      const list = getSavedEmails().filter(e => e !== ADMIN_EMAIL.toLowerCase());
+      setHTML("user-saved-emails", list.map(e => `<button type="button" data-fill-email="${escapeAttr(e)}" class="text-[11px] bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700">${escapeAttr(e)}</button>`).join(""));
+    }
+    renderSavedEmailChips();
+    if (byId("admin-email")) byId("admin-email").value = localStorage.getItem(LAST_ADMIN_EMAIL_KEY) || ADMIN_EMAIL;
+    document.addEventListener("click", (e) => {
+      const chip = e.target.closest("button[data-fill-email]");
+      if (chip) { byId("auth-email").value = chip.dataset.fillEmail; byId("auth-password")?.focus(); }
+    });
+
     function applyTheme(theme) {
       const isDark = theme === "dark";
       document.documentElement.classList.toggle("dark", isDark);
@@ -543,53 +810,77 @@
     byId("theme-toggle-btn").onclick = toggleTheme;
     byId("admin-theme-toggle-btn").onclick = toggleTheme;
 
-    // ======== DEFAULT AVATAR GENERATOR ========
     function defaultAvatar(nameOrEmail = "U") {
       const letter = (nameOrEmail.trim()[0] || "U").toUpperCase();
-      const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><rect width='80' height='80' rx='40' fill='#0d9488'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='36' font-family='Segoe UI, sans-serif' font-weight='bold'>${letter}</text></svg>`;
-      return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+      return "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><rect width='80' height='80' rx='40' fill='#0d9488'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='36' font-family='Segoe UI, sans-serif' font-weight='bold'>${letter}</text></svg>`);
     }
 
     let currentUser = null, isSignUpMode = false, unsubs = [];
-    let userProfileCache = null, pendingPhotoDataUrl = "";
-    let userBillingCache = null, userPaymentsCache = [], adminBillingCache = [], adminPaymentsCache = [];
+    let allRooms = [], userProfileCache = null, pendingPhotoDataUrl = "";
+    let userBillingCache = null, userPaymentsCache = [];
+    let adminUsersCache = [], adminBillingCache = [], adminPaymentsCache = [];
 
     const todayISO = () => new Date().toISOString().slice(0, 10);
     const nowTime = () => new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-
     setText("att-today-label", todayISO());
+    setText("meal-date-label", todayISO());
     if (byId("pay-month")) byId("pay-month").value = new Date().toISOString().slice(0, 7);
 
     function showToast(msg) {
-      const t = byId("toast");
-      if (!t) return;
-      t.textContent = msg;
-      t.classList.remove("hidden");
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => t.classList.add("hidden"), 3000);
+      const t = byId("toast"); t.textContent = msg; t.classList.remove("hidden");
+      clearTimeout(showToast._t); showToast._t = setTimeout(() => t.classList.add("hidden"), 3000);
     }
+    function clearUnsubs() { unsubs.forEach(fn => { try { fn(); } catch (_) { } }); unsubs = []; }
 
-    function clearUnsubs() {
-      unsubs.forEach(fn => { try { fn(); } catch (_) { } });
-      unsubs = [];
+    async function ensureMemberProfile(user) {
+      const uRef = doc(db, "users", user.uid);
+      const snap = await getDoc(uRef);
+      if (snap.exists() && snap.data().studentId) return snap.data();
+      const counterRef = doc(db, "config", "memberCounter");
+      let nextId = 1001;
+      try {
+        await runTransaction(db, async (tx) => {
+          const cSnap = await tx.get(counterRef);
+          nextId = cSnap.exists() ? Number(cSnap.data().lastId || 1000) + 1 : 1001;
+          tx.set(counterRef, { lastId: nextId }, { merge: true });
+          tx.set(uRef, {
+            studentId: nextId,
+            displayName: user.displayName || user.email.split("@")[0],
+            email: user.email,
+            photoURL: user.photoURL || "",
+            profileComplete: false,
+            createdAt: Date.now()
+          }, { merge: true });
+        });
+      } catch (e) { console.warn("ensureMemberProfile:", e.message); }
+      return (await getDoc(uRef)).data() || { studentId: nextId, profileComplete: false };
     }
 
     function updateNavProfile() {
       if (!currentUser) return;
       const displayName = userProfileCache?.displayName || currentUser.displayName || currentUser.email;
-      const photoURL = userProfileCache?.photoURL || currentUser.photoURL || defaultAvatar(displayName);
       setText("nav-user-name", displayName);
-      byId("nav-user-avatar").src = photoURL;
+      setText("nav-user-mid", userProfileCache?.studentId ? `ID #${userProfileCache.studentId}` : "ID ...");
+      setText("user-mid-text", userProfileCache?.studentId || "---");
+      byId("nav-user-avatar").src = userProfileCache?.photoURL || currentUser.photoURL || defaultAvatar(displayName);
     }
 
     function statusBadge(status) {
-      if (["Available", "Approved", "Completed", "Paid", "Checked In"].includes(status)) {
-        return `<span class="px-2 py-0.5 text-xs font-bold rounded-full bg-emerald-100 text-emerald-700">${status}</span>`;
-      }
-      if (["Rejected", "Occupied", "Checked Out"].includes(status)) {
-        return `<span class="px-2 py-0.5 text-xs font-bold rounded-full bg-rose-100 text-rose-700">${status}</span>`;
-      }
+      if (["Available", "Approved", "Completed", "Paid", "Checked In"].includes(status)) return `<span class="px-2 py-0.5 text-xs font-bold rounded-full bg-emerald-100 text-emerald-700">${status}</span>`;
+      if (["Rejected", "Occupied", "Checked Out"].includes(status)) return `<span class="px-2 py-0.5 text-xs font-bold rounded-full bg-rose-100 text-rose-700">${status}</span>`;
       return `<span class="px-2 py-0.5 text-xs font-bold rounded-full bg-amber-100 text-amber-700">${status}</span>`;
+    }
+
+    function renderRooms() {
+      const q = (byId("room-search")?.value || "").toLowerCase().trim();
+      const f = byId("room-filter")?.value || "All";
+      const filtered = allRooms.filter(r => (f === "All" || r.status === f) && (!q || `${r.no} ${r.type}`.toLowerCase().includes(q)));
+      setHTML("user-rooms-grid", filtered.map(r => `
+        <div class="bg-white/85 dark:bg-slate-900/85 glass-card rounded-2xl border border-slate-200 dark:border-slate-800 p-4">
+          <div class="flex justify-between font-bold"><span>Room ${escapeAttr(r.no)}</span>${statusBadge(r.status)}</div>
+          <p class="text-sm text-slate-600 dark:text-slate-400">${escapeAttr(r.type)} — ৳${Number(r.rent || 0).toLocaleString()}</p>
+        </div>
+      `).join("") || `<p class="text-sm text-slate-400">No matching rooms.</p>`);
     }
 
     function renderUserLedger() {
@@ -601,29 +892,51 @@
       setText("user-fee-room", userBillingCache?.roomNo ? `Room: ${userBillingCache.roomNo}` : "");
     }
 
-    function renderAdminBillingTable() {
+    function renderAdminMembersAndBilling() {
       let collected = 0, dueSum = 0;
       const paidByUid = {};
-      adminPaymentsCache.forEach(p => {
-        if (p.status === "Paid") {
-          paidByUid[p.userId] = (paidByUid[p.userId] || 0) + Number(p.amount || 0);
-          collected += Number(p.amount || 0);
-        }
-      });
+      adminPaymentsCache.forEach(p => { if (p.status === "Paid") { paidByUid[p.userId] = (paidByUid[p.userId] || 0) + Number(p.amount || 0); collected += Number(p.amount || 0); } });
+      const billMap = {};
+      adminBillingCache.forEach(b => billMap[b.userId] = b);
+
+      setText("stat-total-members", adminUsersCache.length);
+      setText("badge-members", adminUsersCache.length);
+
+      setHTML("admin-members-tbody", adminUsersCache.map(u => {
+        const b = billMap[u.id] || {};
+        const total = Number(b.totalFee || 0);
+        const paid = paidByUid[u.id] || 0;
+        const due = Math.max(0, total - paid);
+        return `<tr class="border-b border-slate-200 dark:border-slate-800">
+          <td class="py-2 font-mono font-bold text-indigo-600">#${escapeAttr(u.studentId || "-")}</td>
+          <td><div class="font-semibold">${escapeAttr(u.displayName || "-")}</div><div class="text-[11px] text-slate-400">${escapeAttr(u.email || "")}</div></td>
+          <td class="text-xs font-mono">${escapeAttr(u.phone || "-")}</td>
+          <td class="text-xs">${escapeAttr(u.dept || "-")}</td>
+          <td class="text-xs font-mono">${escapeAttr(u.guardianPhone || "-")}</td>
+          <td>${escapeAttr(b.roomNo || u.roomNo || "-")}</td>
+          <td class="${due > 0 ? 'text-rose-600 font-bold' : 'text-emerald-600'}">৳${due.toLocaleString()}</td>
+          <td><button type="button" data-action="use-billing" data-mid="${escapeAttr(u.studentId || "")}" data-name="${escapeAttr(u.displayName || "")}" data-room="${escapeAttr(b.roomNo || u.roomNo || "")}" data-total="${total}" class="text-xs bg-indigo-600 text-white px-2 py-1 rounded">Set Fee</button></td>
+        </tr>`;
+      }).join("") || `<tr><td colspan="8" class="py-3 text-center text-xs text-slate-400">No members yet.</td></tr>`);
 
       setHTML("admin-billing-tbody", adminBillingCache.map(b => {
+        const userObj = adminUsersCache.find(u => u.id === b.userId);
+        const mid = userObj?.studentId || b.studentId || "-";
         const total = Number(b.totalFee || 0);
         const paid = paidByUid[b.userId] || 0;
         const due = Math.max(0, total - paid);
         dueSum += due;
         return `<tr class="border-b border-slate-200 dark:border-slate-800">
-          <td class="py-2">${escapeAttr(b.studentName || "-")}</td>
-          <td class="font-mono text-xs">${escapeAttr(b.userId)}</td>
+          <td class="py-2 font-mono font-bold text-indigo-600">#${escapeAttr(mid)}</td>
+          <td>${escapeAttr(b.studentName || userObj?.displayName || "-")}</td>
           <td>${escapeAttr(b.roomNo || "-")}</td>
           <td>৳${total.toLocaleString()}</td>
-          <td class="text-emerald-600 dark:text-emerald-400">৳${paid.toLocaleString()}</td>
-          <td class="text-rose-600 dark:text-rose-400">৳${due.toLocaleString()}</td>
-          <td><button type="button" data-action="edit-billing" data-uid="${escapeAttr(b.userId)}" data-name="${escapeAttr(b.studentName || "")}" data-email="${escapeAttr(b.studentEmail || "")}" data-room="${escapeAttr(b.roomNo || "")}" data-total="${total}" class="text-xs bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 px-2 py-1 rounded">Edit</button></td>
+          <td class="text-emerald-600">৳${paid.toLocaleString()}</td>
+          <td class="${due > 0 ? 'text-rose-600 font-bold' : 'text-emerald-600'}">৳${due.toLocaleString()}</td>
+          <td class="flex gap-1 py-2">
+            <button type="button" data-action="use-billing" data-mid="${escapeAttr(mid)}" data-name="${escapeAttr(b.studentName || "")}" data-room="${escapeAttr(b.roomNo || "")}" data-total="${total}" class="text-xs bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 px-2 py-1 rounded">Edit</button>
+            ${due > 0 ? `<button type="button" data-action="send-reminder" data-uid="${escapeAttr(b.userId)}" data-due="${due}" class="text-xs bg-rose-600 hover:bg-rose-700 text-white px-2 py-1 rounded">Send Reminder</button>` : `<span class="text-xs text-emerald-600 font-bold px-2">Cleared</span>`}
+          </td>
         </tr>`;
       }).join("") || `<tr><td colspan="7" class="py-3 text-center text-xs text-slate-400">No billing records.</td></tr>`);
 
@@ -631,24 +944,17 @@
       setText("stat-total-due", `৳${dueSum.toLocaleString()}`);
     }
 
+    byId("room-search").oninput = renderRooms;
+    byId("room-filter").onchange = renderRooms;
+
     onSnapshot(collection(db, "rooms"), (snap) => {
-      const rooms = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      const avail = rooms.filter(r => r.status === "Available");
-      setText("hero-avail-rooms", avail.length);
-      setText("stat-total-rooms", rooms.length);
-      setText("stat-avail-rooms", avail.length);
-
-      setHTML("user-rooms-grid", rooms.map(r => `
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 transition-colors">
-          <div class="flex justify-between font-bold"><span>Room ${escapeAttr(r.no)}</span>${statusBadge(r.status)}</div>
-          <p class="text-sm text-slate-600 dark:text-slate-400">${escapeAttr(r.type)} — ৳${Number(r.rent || 0).toLocaleString()}</p>
-        </div>
-      `).join("") || `<p class="text-sm text-slate-400">No rooms yet.</p>`);
-
+      allRooms = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      const avail = allRooms.filter(r => r.status === "Available");
+      setText("hero-avail-rooms", avail.length); setText("stat-avail-rooms", avail.length);
+      renderRooms();
       setHTML("book-room", avail.map(r => `<option value="${escapeAttr(r.no)}">Room ${escapeAttr(r.no)} (${escapeAttr(r.type)})</option>`).join("") || `<option value="">No rooms available</option>`);
-
-      setHTML("admin-rooms-list", rooms.map(r => `
-        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2">
+      setHTML("admin-rooms-list", allRooms.map(r => `
+        <div class="bg-white/90 dark:bg-slate-900/90 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2">
           <div class="flex justify-between font-bold"><span>Room ${escapeAttr(r.no)}</span>${statusBadge(r.status)}</div>
           <div class="flex gap-2">
             <button type="button" data-action="toggle-room" data-id="${escapeAttr(r.id)}" data-status="${escapeAttr(r.status)}" class="text-xs bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 px-2 py-1 rounded">Toggle</button>
@@ -656,17 +962,37 @@
           </div>
         </div>
       `).join(""));
-    }, (e) => console.warn("rooms:", e.message));
+    });
 
-    onAuthStateChanged(auth, (user) => {
-      currentUser = user;
-      userProfileCache = null;
-      clearUnsubs();
+    onSnapshot(collection(db, "notices"), (snap) => {
+      const list = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      setHTML("user-notices-list", list.map(n => `<div class="p-2.5 rounded-xl bg-amber-50/90 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50">${escapeAttr(n.text)}</div>`).join("") || `<p class="text-slate-500 text-xs">No active notices.</p>`);
+      setHTML("admin-notices-list", list.map(n => `<div class="bg-white/90 dark:bg-slate-900/90 p-3 rounded-xl border border-slate-200 dark:border-slate-800 flex justify-between items-center gap-2"><span class="text-sm">${escapeAttr(n.text)}</span><button type="button" data-action="delete-notice" data-id="${escapeAttr(n.id)}" class="text-xs bg-rose-600 text-white px-2 py-1 rounded">Delete</button></div>`).join(""));
+    });
+
+    onSnapshot(collection(db, "emergencyContacts"), (snap) => {
+      const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      setHTML("user-contacts-grid", list.map(c => `<a href="tel:${escapeAttr(c.phone)}" class="p-3 rounded-xl bg-teal-50 dark:bg-slate-800 border border-teal-200 dark:border-slate-700 flex justify-between items-center"><span class="font-semibold">${escapeAttr(c.name)}</span><span class="text-teal-700 dark:text-teal-400 font-mono text-xs">${escapeAttr(c.phone)}</span></a>`).join("") || `<p class="text-xs text-slate-500">No contacts added yet.</p>`);
+      setHTML("admin-contacts-list", list.map(c => `<div class="bg-white/90 dark:bg-slate-900/90 p-3 rounded-xl border border-slate-200 dark:border-slate-800 flex justify-between items-center"><span class="text-sm"><b>${escapeAttr(c.name)}</b> — <span class="font-mono">${escapeAttr(c.phone)}</span></span><button type="button" data-action="delete-contact" data-id="${escapeAttr(c.id)}" class="text-xs bg-rose-600 text-white px-2 py-1 rounded">Delete</button></div>`).join(""));
+    });
+
+    onSnapshot(doc(db, "config", "mealMenu"), (snap) => {
+      if (!snap.exists()) return;
+      const m = snap.data();
+      if (m.breakfast) { setText("menu-breakfast", m.breakfast); byId("adm-menu-b").value = m.breakfast; }
+      if (m.lunch) { setText("menu-lunch", m.lunch); byId("adm-menu-l").value = m.lunch; }
+      if (m.dinner) { setText("menu-dinner", m.dinner); byId("adm-menu-d").value = m.dinner; }
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user; userProfileCache = null; clearUnsubs();
       const isAdmin = Boolean(user && user.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
 
       byId("user-portal").classList.toggle("hidden", isAdminRoute);
       byId("admin-login-screen").classList.toggle("hidden", !(isAdminRoute && !isAdmin));
       byId("admin-portal").classList.toggle("hidden", !(isAdminRoute && isAdmin));
+
+      if (user?.email) rememberEmail(user.email, isAdmin);
 
       if (isAdminRoute && isAdmin) {
         byId("admin-login-error").classList.add("hidden");
@@ -679,152 +1005,135 @@
         const loggedIn = Boolean(user);
         byId("user-profile-btn").classList.toggle("hidden", !loggedIn);
         byId("user-profile-btn").classList.toggle("flex", loggedIn);
-        ["user-logout-btn", "user-uid-box", "my-requests-content", "billing-content", "attendance-content"]
-          .forEach(id => byId(id).classList.toggle("hidden", !loggedIn));
-        ["open-auth-btn", "my-requests-login-prompt", "billing-login-prompt", "attendance-login-prompt"]
-          .forEach(id => byId(id).classList.toggle("hidden", loggedIn));
+        ["user-logout-btn", "user-uid-box", "my-requests-content", "billing-content", "attendance-content", "leave-content", "meal-pref-form"].forEach(id => byId(id).classList.toggle("hidden", !loggedIn));
+        ["open-auth-btn", "my-requests-login-prompt", "billing-login-prompt", "attendance-login-prompt", "leave-login-prompt", "meal-login-prompt"].forEach(id => byId(id).classList.toggle("hidden", loggedIn));
         if (loggedIn) {
-          setText("user-uid-text", user.uid);
+          userProfileCache = await ensureMemberProfile(user);
           updateNavProfile();
+          if (!userProfileCache?.profileComplete || !userProfileCache?.phone) {
+            byId("ob-name").value = userProfileCache?.displayName || user.displayName || "";
+            byId("ob-phone").value = userProfileCache?.phone || "";
+            byId("ob-dept").value = userProfileCache?.dept || "";
+            byId("ob-room").value = userProfileCache?.roomNo || "";
+            byId("ob-guardian").value = userProfileCache?.guardianPhone || "";
+            byId("onboarding-modal").classList.remove("hidden");
+          }
           listenUserData(user.uid);
+        } else {
+          byId("onboarding-modal").classList.add("hidden");
+          byId("user-reminders-section").classList.add("hidden");
         }
       }
     });
 
+    byId("onboarding-form").onsubmit = async (e) => {
+      e.preventDefault(); if (!currentUser) return;
+      await setDoc(doc(db, "users", currentUser.uid), {
+        displayName: val("ob-name"),
+        phone: val("ob-phone"),
+        dept: val("ob-dept"),
+        roomNo: val("ob-room"),
+        guardianPhone: val("ob-guardian"),
+        profileComplete: true,
+        updatedAt: Date.now()
+      }, { merge: true });
+      byId("onboarding-modal").classList.add("hidden");
+      showToast("Registration completed!");
+    };
+
     function listenUserData(uid) {
-      unsubs.push(onSnapshot(doc(db, "users", uid), (snap) => {
-        userProfileCache = snap.exists() ? snap.data() : null;
-        updateNavProfile();
-      }, e => console.warn("profile:", e.message)));
-
+      unsubs.push(onSnapshot(doc(db, "users", uid), (snap) => { if (snap.exists()) { userProfileCache = snap.data(); updateNavProfile(); } }));
+      unsubs.push(onSnapshot(query(collection(db, "reminders"), where("userId", "==", uid)), s => {
+        const list = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        byId("user-reminders-section").classList.toggle("hidden", list.length === 0);
+        setHTML("user-reminders-list", list.map(r => `<div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 flex justify-between items-center gap-2"><span>${escapeAttr(r.message)}</span><button type="button" data-action="dismiss-reminder" data-id="${escapeAttr(r.id)}" class="text-xs bg-slate-200 dark:bg-slate-700 px-2 py-1 rounded">Dismiss</button></div>`).join(""));
+      }));
+      unsubs.push(onSnapshot(doc(db, "mealPrefs", `${uid}_${todayISO()}`), (snap) => {
+        if (!snap.exists()) return;
+        const p = snap.data();
+        byId("meal-b").checked = Boolean(p.breakfast); byId("meal-l").checked = Boolean(p.lunch); byId("meal-d").checked = Boolean(p.dinner);
+      }));
       unsubs.push(onSnapshot(query(collection(db, "bookings"), where("userId", "==", uid)), s =>
-        setHTML("user-bookings-list", s.docs.map(d => `<div class="p-2 rounded bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex justify-between"><span>${escapeAttr(d.data().name)} — Room ${escapeAttr(d.data().roomNo)}</span>${statusBadge(d.data().status)}</div>`).join("")), e => console.warn(e.message)));
-
+        setHTML("user-bookings-list", s.docs.map(d => `<div class="p-2 rounded bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex justify-between"><span>${escapeAttr(d.data().name)} — Room ${escapeAttr(d.data().roomNo)}</span>${statusBadge(d.data().status)}</div>`).join(""))));
       unsubs.push(onSnapshot(query(collection(db, "services"), where("userId", "==", uid)), s =>
-        setHTML("user-services-list", s.docs.map(d => `<div class="p-2 rounded bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex justify-between"><span>${escapeAttr(d.data().type)} — Room ${escapeAttr(d.data().roomNo)}</span>${statusBadge(d.data().status)}</div>`).join("")), e => console.warn(e.message)));
-
-      unsubs.push(onSnapshot(doc(db, "studentBilling", uid), d => {
-        userBillingCache = d.exists() ? d.data() : null;
-        renderUserLedger();
-      }, e => console.warn(e.message)));
-
+        setHTML("user-services-list", s.docs.map(d => `<div class="p-2 rounded bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex justify-between"><span>${escapeAttr(d.data().type)} — Room ${escapeAttr(d.data().roomNo)}</span>${statusBadge(d.data().status)}</div>`).join(""))));
+      unsubs.push(onSnapshot(doc(db, "studentBilling", uid), d => { userBillingCache = d.exists() ? d.data() : null; renderUserLedger(); }));
       unsubs.push(onSnapshot(query(collection(db, "payments"), where("userId", "==", uid)), s => {
         userPaymentsCache = s.docs.map(d => ({ id: d.id, ...d.data() }));
         renderUserLedger();
-        setHTML("user-payments-list", userPaymentsCache.map(p => `<div class="p-2 rounded bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex justify-between"><span>৳${Number(p.amount || 0).toLocaleString()} (${escapeAttr(p.month)} • ${escapeAttr(p.trxId)})</span>${statusBadge(p.status)}</div>`).join(""));
-      }, e => console.warn(e.message)));
-
+        setHTML("user-payments-list", userPaymentsCache.map(p => `<div class="p-2 rounded bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex justify-between items-center gap-2"><span>৳${Number(p.amount || 0).toLocaleString()} (${escapeAttr(p.month)} • ${escapeAttr(p.trxId)})</span><div class="flex items-center gap-2">${statusBadge(p.status)}${p.status === "Paid" ? `<button type="button" data-action="receipt" data-month="${escapeAttr(p.month)}" data-amount="${escapeAttr(p.amount)}" data-method="${escapeAttr(p.method || "")}" data-trx="${escapeAttr(p.trxId)}" class="text-xs bg-indigo-600 text-white px-2 py-0.5 rounded">Receipt</button>` : ""}</div></div>`).join(""));
+      }));
       unsubs.push(onSnapshot(query(collection(db, "attendance"), where("userId", "==", uid)), s =>
-        setHTML("user-attendance-list", s.docs.map(d => `<div class="p-2 rounded bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex justify-between"><span>${escapeAttr(d.data().date)} (${escapeAttr(d.data().checkInTime || "-")}/${escapeAttr(d.data().checkOutTime || "-")})</span>${statusBadge(d.data().status)}</div>`).join("")), e => console.warn(e.message)));
+        setHTML("user-attendance-list", s.docs.map(d => `<div class="p-2 rounded bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex justify-between"><span>${escapeAttr(d.data().date)} (${escapeAttr(d.data().checkInTime || "-")}/${escapeAttr(d.data().checkOutTime || "-")})</span>${statusBadge(d.data().status)}</div>`).join(""))));
+      unsubs.push(onSnapshot(query(collection(db, "leaves"), where("userId", "==", uid)), s =>
+        setHTML("user-leaves-list", s.docs.map(d => `<div class="p-2 rounded bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex justify-between"><span>${escapeAttr(d.data().fromDate)} → ${escapeAttr(d.data().toDate)} (${escapeAttr(d.data().reason)})</span>${statusBadge(d.data().status)}</div>`).join(""))));
     }
 
     function listenAdminData() {
+      unsubs.push(onSnapshot(collection(db, "users"), s => {
+        adminUsersCache = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.studentId || 999999) - (b.studentId || 999999));
+        renderAdminMembersAndBilling();
+      }));
       unsubs.push(onSnapshot(collection(db, "bookings"), s => {
         const list = s.docs.map(d => ({ id: d.id, ...d.data() }));
         const pending = list.filter(b => b.status === "Pending").length;
-        setText("stat-pending-bookings", pending);
-        setText("badge-bookings", pending);
-        setHTML("admin-bookings-list", list.map(b => `
-          <div class="bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-800 flex flex-wrap justify-between gap-2">
-            <div><div class="font-bold">${escapeAttr(b.name)} — Room ${escapeAttr(b.roomNo)}</div><div class="text-xs font-mono text-slate-500">UID: ${escapeAttr(b.userId)}</div></div>
-            <div class="flex gap-2">
-              ${statusBadge(b.status)}
-              <button type="button" data-action="use-billing" data-uid="${escapeAttr(b.userId)}" data-name="${escapeAttr(b.name || "")}" data-email="${escapeAttr(b.userEmail || "")}" data-room="${escapeAttr(b.roomNo || "")}" class="text-xs bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 px-2 py-1 rounded">Use for Billing</button>
-              ${b.status === "Pending" ? `
-                <button type="button" data-action="booking-status" data-id="${escapeAttr(b.id)}" data-status="Approved" class="text-xs bg-emerald-600 text-white px-2 py-1 rounded">Approve</button>
-                <button type="button" data-action="booking-status" data-id="${escapeAttr(b.id)}" data-status="Rejected" class="text-xs bg-rose-600 text-white px-2 py-1 rounded">Reject</button>
-              ` : ""}
-            </div>
-          </div>
-        `).join(""));
-      }, e => console.warn(e.message)));
-
+        setText("stat-pending-bookings", pending); setText("badge-bookings", pending);
+        setHTML("admin-bookings-list", list.map(b => `<div class="bg-white/90 dark:bg-slate-900/90 p-3 rounded-xl border border-slate-200 dark:border-slate-800 flex flex-wrap justify-between gap-2"><div><div class="font-bold">${escapeAttr(b.name)} — Room ${escapeAttr(b.roomNo)}</div><div class="text-xs text-slate-500">Phone: ${escapeAttr(b.phone || "-")} • ID #${escapeAttr(b.studentId || "-")}</div></div><div class="flex gap-2">${statusBadge(b.status)}${b.studentId ? `<button type="button" data-action="use-billing" data-mid="${escapeAttr(b.studentId)}" data-name="${escapeAttr(b.name || "")}" data-room="${escapeAttr(b.roomNo || "")}" class="text-xs bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 px-2 py-1 rounded">Set Fee</button>` : ""}${b.status === "Pending" ? `<button type="button" data-action="booking-status" data-id="${escapeAttr(b.id)}" data-status="Approved" class="text-xs bg-emerald-600 text-white px-2 py-1 rounded">Approve</button><button type="button" data-action="booking-status" data-id="${escapeAttr(b.id)}" data-status="Rejected" class="text-xs bg-rose-600 text-white px-2 py-1 rounded">Reject</button>` : ""}</div></div>`).join(""));
+      }));
       unsubs.push(onSnapshot(collection(db, "services"), s => {
         const list = s.docs.map(d => ({ id: d.id, ...d.data() }));
         const pending = list.filter(x => x.status === "Pending").length;
-        setText("stat-pending-services", pending);
-        setText("badge-services", pending);
-        setHTML("admin-services-list", list.map(x => `
-          <div class="bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-800 flex justify-between">
-            <span>${escapeAttr(x.type)} — Room ${escapeAttr(x.roomNo)}</span>
-            <div class="flex gap-2">
-              ${statusBadge(x.status)}
-              ${x.status === "Pending" ? `<button type="button" data-action="service-status" data-id="${escapeAttr(x.id)}" data-status="Completed" class="text-xs bg-sky-600 text-white px-2 py-1 rounded">Done</button>` : ""}
-            </div>
-          </div>
-        `).join(""));
-      }, e => console.warn(e.message)));
-
-      unsubs.push(onSnapshot(collection(db, "studentBilling"), s => {
-        adminBillingCache = s.docs.map(d => ({ userId: d.id, ...d.data() }));
-        renderAdminBillingTable();
-      }, e => console.warn(e.message)));
-
+        setText("stat-pending-services", pending); setText("badge-services", pending);
+        setHTML("admin-services-list", list.map(x => `<div class="bg-white/90 dark:bg-slate-900/90 p-3 rounded-xl border border-slate-200 dark:border-slate-800 flex justify-between"><span>${escapeAttr(x.type)} — Room ${escapeAttr(x.roomNo)}</span><div class="flex gap-2">${statusBadge(x.status)}${x.status === "Pending" ? `<button type="button" data-action="service-status" data-id="${escapeAttr(x.id)}" data-status="Completed" class="text-xs bg-sky-600 text-white px-2 py-1 rounded">Done</button>` : ""}</div></div>`).join(""));
+      }));
+      unsubs.push(onSnapshot(collection(db, "leaves"), s => {
+        const list = s.docs.map(d => ({ id: d.id, ...d.data() }));
+        setText("badge-leaves", list.filter(x => x.status === "Pending").length);
+        setHTML("admin-leaves-list", list.map(x => `<div class="bg-white/90 dark:bg-slate-900/90 p-3 rounded-xl border border-slate-200 dark:border-slate-800 flex flex-wrap justify-between gap-2"><div><div class="font-bold">${escapeAttr(x.userEmail || x.userId)}</div><div class="text-xs text-slate-500">${escapeAttr(x.fromDate)} → ${escapeAttr(x.toDate)} • ${escapeAttr(x.reason)}</div></div><div class="flex gap-2">${statusBadge(x.status)}${x.status === "Pending" ? `<button type="button" data-action="leave-status" data-id="${escapeAttr(x.id)}" data-status="Approved" class="text-xs bg-emerald-600 text-white px-2 py-1 rounded">Approve</button><button type="button" data-action="leave-status" data-id="${escapeAttr(x.id)}" data-status="Rejected" class="text-xs bg-rose-600 text-white px-2 py-1 rounded">Reject</button>` : ""}</div></div>`).join(""));
+      }));
+      unsubs.push(onSnapshot(collection(db, "studentBilling"), s => { adminBillingCache = s.docs.map(d => ({ userId: d.id, ...d.data() })); renderAdminMembersAndBilling(); }));
       unsubs.push(onSnapshot(collection(db, "payments"), s => {
         adminPaymentsCache = s.docs.map(d => ({ id: d.id, ...d.data() }));
         const pending = adminPaymentsCache.filter(p => p.status === "Pending").length;
-        setText("stat-pending-payments", pending);
-        setText("badge-payments", pending);
-        renderAdminBillingTable();
-        setHTML("admin-payments-list", adminPaymentsCache.map(p => `
-          <div class="bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-800 flex justify-between">
-            <div>৳${Number(p.amount || 0).toLocaleString()} • ${escapeAttr(p.trxId)} <span class="font-mono text-xs text-slate-400">(${escapeAttr(p.userId)})</span></div>
-            <div class="flex gap-2">
-              ${statusBadge(p.status)}
-              ${p.status === "Pending" ? `
-                <button type="button" data-action="payment-status" data-id="${escapeAttr(p.id)}" data-status="Paid" class="text-xs bg-emerald-600 text-white px-2 py-1 rounded">Paid</button>
-                <button type="button" data-action="payment-status" data-id="${escapeAttr(p.id)}" data-status="Rejected" class="text-xs bg-rose-600 text-white px-2 py-1 rounded">Reject</button>
-              ` : ""}
-            </div>
-          </div>
-        `).join(""));
-      }, e => console.warn(e.message)));
-
+        setText("stat-pending-payments", pending); setText("badge-payments", pending);
+        renderAdminMembersAndBilling();
+        setHTML("admin-payments-list", adminPaymentsCache.map(p => `<div class="bg-white/90 dark:bg-slate-900/90 p-3 rounded-xl border border-slate-200 dark:border-slate-800 flex justify-between"><div>৳${Number(p.amount || 0).toLocaleString()} • ${escapeAttr(p.trxId)} <span class="font-mono text-xs text-indigo-500">(ID #${escapeAttr(p.studentId || "-")})</span></div><div class="flex gap-2">${statusBadge(p.status)}${p.status === "Pending" ? `<button type="button" data-action="payment-status" data-id="${escapeAttr(p.id)}" data-status="Paid" class="text-xs bg-emerald-600 text-white px-2 py-1 rounded">Paid</button><button type="button" data-action="payment-status" data-id="${escapeAttr(p.id)}" data-status="Rejected" class="text-xs bg-rose-600 text-white px-2 py-1 rounded">Reject</button>` : ""}</div></div>`).join(""));
+      }));
       unsubs.push(onSnapshot(collection(db, "attendance"), s => {
         const list = s.docs.map(d => d.data());
         setText("stat-today-att", list.filter(a => a.date === todayISO()).length);
-        setHTML("admin-attendance-tbody", list.map(a => `
-          <tr class="border-b border-slate-200 dark:border-slate-800">
-            <td>${escapeAttr(a.date || "")}</td>
-            <td>${escapeAttr(a.name || "")}</td>
-            <td>${escapeAttr(a.roomNo || "")}</td>
-            <td>${escapeAttr(a.checkInTime || "-")}</td>
-            <td>${escapeAttr(a.checkOutTime || "-")}</td>
-            <td>${statusBadge(a.status)}</td>
-          </tr>
-        `).join(""));
-      }, e => console.warn(e.message)));
+        setHTML("admin-attendance-tbody", list.map(a => `<tr class="border-b border-slate-200 dark:border-slate-800"><td>${escapeAttr(a.date || "")}</td><td>${escapeAttr(a.name || "")}</td><td>${escapeAttr(a.roomNo || "")}</td><td>${escapeAttr(a.checkInTime || "-")}</td><td>${escapeAttr(a.checkOutTime || "-")}</td><td>${statusBadge(a.status)}</td></tr>`).join(""));
+      }));
     }
 
-    // ======== PROFILE MODAL (NAME + RESIZED PHOTO) ========
     byId("user-profile-btn").onclick = () => {
       if (!currentUser) return;
-      const currentName = userProfileCache?.displayName || currentUser.displayName || "";
-      const currentPhoto = userProfileCache?.photoURL || currentUser.photoURL || defaultAvatar(currentName || currentUser.email);
-      pendingPhotoDataUrl = userProfileCache?.photoURL || currentUser.photoURL || "";
-      byId("profile-name-input").value = currentName;
+      byId("profile-name-input").value = userProfileCache?.displayName || currentUser.displayName || "";
+      byId("profile-phone-input").value = userProfileCache?.phone || "";
+      byId("profile-dept-input").value = userProfileCache?.dept || "";
+      byId("profile-room-input").value = userProfileCache?.roomNo || "";
+      byId("profile-guardian-input").value = userProfileCache?.guardianPhone || "";
       byId("profile-email-display").value = currentUser.email;
-      byId("profile-preview-img").src = currentPhoto;
+      byId("profile-mid-display").value = userProfileCache?.studentId || "";
+      byId("profile-copy-mid-btn").onclick = () => navigator.clipboard.writeText(String(userProfileCache?.studentId || "")).then(() => showToast("Member ID copied!"));
+      pendingPhotoDataUrl = userProfileCache?.photoURL || currentUser.photoURL || "";
+      byId("profile-preview-img").src = pendingPhotoDataUrl || defaultAvatar(currentUser.email);
       byId("profile-modal").classList.remove("hidden");
     };
     byId("close-profile-btn").onclick = () => byId("profile-modal").classList.add("hidden");
+    byId("close-receipt-btn").onclick = () => byId("receipt-modal").classList.add("hidden");
 
     byId("profile-photo-input").onchange = (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
+      const file = e.target.files?.[0]; if (!file) return;
       const reader = new FileReader();
       reader.onload = (ev) => {
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement("canvas");
-          const size = 180;
-          canvas.width = size;
-          canvas.height = size;
+          canvas.width = canvas.height = 180;
           const ctx = canvas.getContext("2d");
           const minSide = Math.min(img.width, img.height);
-          const sx = (img.width - minSide) / 2;
-          const sy = (img.height - minSide) / 2;
-          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, 180, 180);
           pendingPhotoDataUrl = canvas.toDataURL("image/jpeg", 0.78);
           byId("profile-preview-img").src = pendingPhotoDataUrl;
         };
@@ -834,177 +1143,105 @@
     };
 
     byId("profile-form").onsubmit = async (e) => {
-      e.preventDefault();
-      if (!currentUser) return;
-      const displayName = val("profile-name-input") || currentUser.displayName || currentUser.email;
-      try {
-        await setDoc(doc(db, "users", currentUser.uid), {
-          displayName,
-          photoURL: pendingPhotoDataUrl || "",
-          email: currentUser.email,
-          updatedAt: Date.now()
-        }, { merge: true });
-        byId("profile-modal").classList.add("hidden");
-        showToast("Profile updated!");
-      } catch (err) {
-        showToast("Error: " + err.message);
-      }
+      e.preventDefault(); if (!currentUser) return;
+      await setDoc(doc(db, "users", currentUser.uid), {
+        displayName: val("profile-name-input"),
+        phone: val("profile-phone-input"),
+        dept: val("profile-dept-input"),
+        roomNo: val("profile-room-input"),
+        guardianPhone: val("profile-guardian-input"),
+        photoURL: pendingPhotoDataUrl || "",
+        profileComplete: true,
+        updatedAt: Date.now()
+      }, { merge: true });
+      byId("profile-modal").classList.add("hidden");
+      showToast("Profile updated!");
     };
 
     document.addEventListener("click", async (e) => {
-      const btn = e.target.closest("button[data-action]");
-      if (!btn) return;
-      const { action, id, status, uid, name, email, room, total } = btn.dataset;
+      const btn = e.target.closest("button[data-action]"); if (!btn) return;
+      const { action, id, status, uid, mid, name, room, total, due, month, amount, method, trx } = btn.dataset;
       if (action === "booking-status") { await updateDoc(doc(db, "bookings", id), { status }); showToast("Updated"); }
       if (action === "service-status") { await updateDoc(doc(db, "services", id), { status }); showToast("Updated"); }
+      if (action === "leave-status") { await updateDoc(doc(db, "leaves", id), { status }); showToast("Updated"); }
       if (action === "payment-status") { await updateDoc(doc(db, "payments", id), { status }); showToast("Updated"); }
       if (action === "toggle-room") { await updateDoc(doc(db, "rooms", id), { status: status === "Available" ? "Occupied" : "Available" }); }
       if (action === "delete-room") { await deleteDoc(doc(db, "rooms", id)); showToast("Deleted"); }
-      if (action === "edit-billing" || action === "use-billing") {
-        if (action === "use-billing") document.querySelector('[data-tab="billing"]')?.click();
-        byId("bill-uid").value = uid || "";
-        byId("bill-name").value = name || "";
-        byId("bill-email").value = email || "";
-        byId("bill-room").value = room || "";
-        byId("bill-total").value = total || "";
+      if (action === "delete-notice") { await deleteDoc(doc(db, "notices", id)); showToast("Notice deleted"); }
+      if (action === "delete-contact") { await deleteDoc(doc(db, "emergencyContacts", id)); showToast("Contact deleted"); }
+      if (action === "dismiss-reminder") { await deleteDoc(doc(db, "reminders", id)); showToast("Dismissed"); }
+      if (action === "send-reminder") {
+        await addDoc(collection(db, "reminders"), { userId: uid, message: `Payment Reminder: You have a pending hostel fee due of ৳${Number(due).toLocaleString()}. Please pay soon.`, createdAt: Date.now() });
+        showToast("Reminder sent to member!");
+      }
+      if (action === "receipt") {
+        setHTML("receipt-body", `<div><b>Student:</b> ${escapeAttr(userProfileCache?.displayName || currentUser?.email || "-")}</div><div><b>Member ID:</b> <span class="font-mono font-bold">#${escapeAttr(userProfileCache?.studentId || "-")}</span></div><div><b>Month:</b> ${escapeAttr(month)}</div><div><b>Method:</b> ${escapeAttr(method || "-")}</div><div><b>Trx ID:</b> ${escapeAttr(trx)}</div><div><b>Amount:</b> ৳${Number(amount || 0).toLocaleString()}</div><div><b>Status:</b> Paid</div>`);
+        byId("receipt-modal").classList.remove("hidden");
+      }
+      if (action === "use-billing") {
+        document.querySelector('[data-tab="billing"]')?.click();
+        byId("bill-mid").value = mid || ""; byId("bill-name").value = name || ""; byId("bill-room").value = room || ""; byId("bill-total").value = total || "";
       }
     });
 
-    byId("copy-uid-btn").onclick = () => currentUser && navigator.clipboard.writeText(currentUser.uid).then(() => showToast("UID copied"));
-
-    byId("booking-form").onsubmit = async (e) => {
-      e.preventDefault();
-      if (!currentUser) return showToast("Login first");
-      await addDoc(collection(db, "bookings"), {
-        userId: currentUser.uid, userEmail: currentUser.email,
-        name: val("book-name"), phone: val("book-phone"), roomNo: val("book-room"),
-        note: val("book-note"), status: "Pending"
-      });
-      e.target.reset();
-      showToast("Sent");
-    };
-
-    byId("service-form").onsubmit = async (e) => {
-      e.preventDefault();
-      if (!currentUser) return showToast("Login first");
-      await addDoc(collection(db, "services"), {
-        userId: currentUser.uid, userEmail: currentUser.email,
-        roomNo: val("srv-room"), type: val("srv-type"), name: val("srv-name"),
-        note: val("srv-note"), status: "Pending"
-      });
-      e.target.reset();
-      showToast("Sent");
-    };
-
-    byId("payment-form").onsubmit = async (e) => {
-      e.preventDefault();
-      if (!currentUser) return showToast("Login first");
-      await addDoc(collection(db, "payments"), {
-        userId: currentUser.uid, userEmail: currentUser.email,
-        month: val("pay-month"), amount: Number(val("pay-amount")),
-        method: val("pay-method"), trxId: val("pay-trx"),
-        status: "Pending", createdAt: Date.now()
-      });
-      e.target.reset();
-      showToast("Payment submitted");
-    };
-
+    byId("copy-uid-btn").onclick = () => userProfileCache?.studentId && navigator.clipboard.writeText(String(userProfileCache.studentId)).then(() => showToast("Member ID copied!"));
+    byId("notice-form").onsubmit = async (e) => { e.preventDefault(); await addDoc(collection(db, "notices"), { text: val("notice-text"), createdAt: Date.now() }); e.target.reset(); showToast("Notice posted"); };
+    byId("meal-menu-form").onsubmit = async (e) => { e.preventDefault(); await setDoc(doc(db, "config", "mealMenu"), { breakfast: val("adm-menu-b"), lunch: val("adm-menu-l"), dinner: val("adm-menu-d") }, { merge: true }); showToast("Meal menu saved!"); };
+    byId("contact-form").onsubmit = async (e) => { e.preventDefault(); await addDoc(collection(db, "emergencyContacts"), { name: val("contact-name"), phone: val("contact-phone") }); e.target.reset(); showToast("Contact added!"); };
+    byId("meal-pref-form").onsubmit = async (e) => { e.preventDefault(); if (!currentUser) return; await setDoc(doc(db, "mealPrefs", `${currentUser.uid}_${todayISO()}`), { userId: currentUser.uid, date: todayISO(), breakfast: byId("meal-b").checked, lunch: byId("meal-l").checked, dinner: byId("meal-d").checked }, { merge: true }); showToast("Meal choice saved"); };
+    byId("leave-form").onsubmit = async (e) => { e.preventDefault(); if (!currentUser) return; await addDoc(collection(db, "leaves"), { userId: currentUser.uid, userEmail: currentUser.email, fromDate: val("leave-from"), toDate: val("leave-to"), reason: val("leave-reason"), status: "Pending", createdAt: Date.now() }); e.target.reset(); showToast("Gate pass requested"); };
+    byId("booking-form").onsubmit = async (e) => { e.preventDefault(); if (!currentUser) return showToast("Login first"); await addDoc(collection(db, "bookings"), { userId: currentUser.uid, studentId: userProfileCache?.studentId || null, userEmail: currentUser.email, name: val("book-name"), phone: val("book-phone"), roomNo: val("book-room"), note: val("book-note"), status: "Pending" }); e.target.reset(); showToast("Sent"); };
+    byId("service-form").onsubmit = async (e) => { e.preventDefault(); if (!currentUser) return showToast("Login first"); await addDoc(collection(db, "services"), { userId: currentUser.uid, studentId: userProfileCache?.studentId || null, userEmail: currentUser.email, roomNo: val("srv-room"), type: val("srv-type"), name: val("srv-name"), note: val("srv-note"), status: "Pending" }); e.target.reset(); showToast("Sent"); };
+    byId("payment-form").onsubmit = async (e) => { e.preventDefault(); if (!currentUser) return showToast("Login first"); await addDoc(collection(db, "payments"), { userId: currentUser.uid, studentId: userProfileCache?.studentId || null, userEmail: currentUser.email, month: val("pay-month"), amount: Number(val("pay-amount")), method: val("pay-method"), trxId: val("pay-trx"), status: "Pending", createdAt: Date.now() }); e.target.reset(); showToast("Payment submitted"); };
     const logAttendance = async (type) => {
       if (!currentUser) return showToast("Login first");
       const date = todayISO();
-      const payload = {
-        userId: currentUser.uid, userEmail: currentUser.email,
-        name: val("att-name") || userProfileCache?.displayName || currentUser.displayName || currentUser.email,
-        roomNo: val("att-room") || "-",
-        date,
-        status: type === "in" ? "Checked In" : "Checked Out"
-      };
-      if (type === "in") payload.checkInTime = nowTime();
-      else payload.checkOutTime = nowTime();
-      await setDoc(doc(db, "attendance", `${currentUser.uid}_${date}`), payload, { merge: true });
-      showToast(type === "in" ? "Checked in" : "Checked out");
+      const payload = { userId: currentUser.uid, userEmail: currentUser.email, name: val("att-name") || userProfileCache?.displayName || currentUser.displayName || currentUser.email, roomNo: val("att-room") || userProfileCache?.roomNo || "-", date, status: type === "in" ? "Checked In" : "Checked Out" };
+      if (type === "in") payload.checkInTime = nowTime(); else payload.checkOutTime = nowTime();
+      await setDoc(doc(db, "attendance", `${currentUser.uid}_${date}`), payload, { merge: true }); showToast(type === "in" ? "Checked in" : "Checked out");
     };
     byId("checkin-btn").onclick = () => logAttendance("in");
     byId("checkout-btn").onclick = () => logAttendance("out");
-
     byId("billing-form").onsubmit = async (e) => {
       e.preventDefault();
-      const uid = val("bill-uid");
-      await setDoc(doc(db, "studentBilling", uid), {
-        userId: uid, studentName: val("bill-name"), studentEmail: val("bill-email"),
-        roomNo: val("bill-room"), totalFee: Number(val("bill-total"))
-      }, { merge: true });
-      e.target.reset();
-      showToast("Saved");
+      const midNum = Number(val("bill-mid"));
+      const targetUser = adminUsersCache.find(u => Number(u.studentId) === midNum);
+      if (!targetUser) return showToast(`Member ID #${midNum} not found!`);
+      await setDoc(doc(db, "studentBilling", targetUser.id), { userId: targetUser.id, studentId: midNum, studentName: val("bill-name") || targetUser.displayName || "", roomNo: val("bill-room"), totalFee: Number(val("bill-total")) }, { merge: true });
+      e.target.reset(); showToast("Fee saved!");
     };
+    byId("add-room-form").onsubmit = async (e) => { e.preventDefault(); await addDoc(collection(db, "rooms"), { no: val("new-room-no"), type: val("new-room-type"), rent: Number(val("new-room-rent")), status: "Available" }); e.target.reset(); showToast("Added"); };
+    byId("seed-rooms-btn").onclick = async () => { for (const r of [{ no: "101", type: "Single AC", rent: 9500, status: "Available" }, { no: "102", type: "2-Bed Shared", rent: 6500, status: "Available" }]) await addDoc(collection(db, "rooms"), r); showToast("Demo rooms added"); };
 
-    byId("add-room-form").onsubmit = async (e) => {
-      e.preventDefault();
-      await addDoc(collection(db, "rooms"), {
-        no: val("new-room-no"), type: val("new-room-type"),
-        rent: Number(val("new-room-rent")), status: "Available"
-      });
-      e.target.reset();
-      showToast("Added");
-    };
-
-    byId("seed-rooms-btn").onclick = async () => {
-      for (const r of [
-        { no: "101", type: "Single AC", rent: 9500, status: "Available" },
-        { no: "102", type: "2-Bed Shared", rent: 6500, status: "Available" }
-      ]) await addDoc(collection(db, "rooms"), r);
-      showToast("Demo rooms added");
-    };
-
-    byId("open-auth-btn").onclick = () => byId("auth-modal").classList.remove("hidden");
+    byId("open-auth-btn").onclick = () => { renderSavedEmailChips(); byId("auth-modal").classList.remove("hidden"); };
     byId("close-auth-btn").onclick = () => byId("auth-modal").classList.add("hidden");
-    byId("auth-toggle-btn").onclick = () => {
-      isSignUpMode = !isSignUpMode;
-      setText("auth-modal-title", isSignUpMode ? "Create Account" : "Resident Login");
-      setText("auth-submit-btn", isSignUpMode ? "Sign Up" : "Sign In");
-    };
+    byId("auth-toggle-btn").onclick = () => { isSignUpMode = !isSignUpMode; setText("auth-modal-title", isSignUpMode ? "Create Account" : "Resident Login"); setText("auth-submit-btn", isSignUpMode ? "Sign Up" : "Sign In"); };
     byId("user-auth-form").onsubmit = async (e) => {
-      e.preventDefault();
-      byId("auth-error").classList.add("hidden");
+      e.preventDefault(); byId("auth-error").classList.add("hidden");
+      const email = val("auth-email");
       try {
-        if (isSignUpMode) await createUserWithEmailAndPassword(auth, val("auth-email"), byId("auth-password").value);
-        else await signInWithEmailAndPassword(auth, val("auth-email"), byId("auth-password").value);
-        byId("auth-modal").classList.add("hidden");
-      } catch (err) {
-        setText("auth-error", err.message);
-        byId("auth-error").classList.remove("hidden");
-      }
+        if (isSignUpMode) await createUserWithEmailAndPassword(auth, email, byId("auth-password").value);
+        else await signInWithEmailAndPassword(auth, email, byId("auth-password").value);
+        rememberEmail(email, false); byId("auth-modal").classList.add("hidden");
+      } catch (err) { setText("auth-error", err.message); byId("auth-error").classList.remove("hidden"); }
     };
     byId("google-login-btn").onclick = async () => {
       byId("auth-error").classList.add("hidden");
-      try {
-        await signInWithPopup(auth, googleProvider);
-        byId("auth-modal").classList.add("hidden");
-      } catch (err) {
-        setText("auth-error", err.message);
-        byId("auth-error").classList.remove("hidden");
-      }
+      try { const res = await signInWithPopup(auth, googleProvider); if (res.user?.email) rememberEmail(res.user.email, false); byId("auth-modal").classList.add("hidden"); }
+      catch (err) { setText("auth-error", err.message); byId("auth-error").classList.remove("hidden"); }
     };
     byId("user-logout-btn").onclick = () => signOut(auth);
 
     byId("admin-login-form").onsubmit = async (e) => {
-      e.preventDefault();
-      byId("admin-login-error").classList.add("hidden");
-      try {
-        await signInWithEmailAndPassword(auth, val("admin-email"), byId("admin-pass").value);
-      } catch (err) {
-        setText("admin-login-error", err.message);
-        byId("admin-login-error").classList.remove("hidden");
-      }
+      e.preventDefault(); byId("admin-login-error").classList.add("hidden");
+      const email = val("admin-email");
+      try { await signInWithEmailAndPassword(auth, email, byId("admin-pass").value); rememberEmail(email, true); }
+      catch (err) { setText("admin-login-error", err.message); byId("admin-login-error").classList.remove("hidden"); }
     };
     byId("admin-google-btn").onclick = async () => {
       byId("admin-login-error").classList.add("hidden");
-      try {
-        await signInWithPopup(auth, googleProvider);
-      } catch (err) {
-        setText("admin-login-error", err.message);
-        byId("admin-login-error").classList.remove("hidden");
-      }
+      try { const res = await signInWithPopup(auth, googleProvider); if (res.user?.email) rememberEmail(res.user.email, true); }
+      catch (err) { setText("admin-login-error", err.message); byId("admin-login-error").classList.remove("hidden"); }
     };
     byId("admin-logout-btn").onclick = () => signOut(auth);
 
